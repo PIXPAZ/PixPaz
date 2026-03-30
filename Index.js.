@@ -1,0 +1,55 @@
+/**
+ * ARQUITECTURA PIXPAZ ELITE - 4 CARAS TOTALMENTE INDEPENDIENTES
+ * Cada cara: 999 Ladrillos + 1 Ápice Equilátero Propio
+ * Total Proyecto: 4.000 Posiciones
+ */
+
+class CaraPixPaz {
+    constructor(nombre) {
+        this.nombre = nombre;
+        this.ladrillos = new Array(999).fill(null);
+        this.apice = {
+            usuarioId: null,
+            finTurno: null,
+            recaudado: 0
+        };
+    }
+
+    // Registro independiente por cara
+    entrarEnCara(usuarioId) {
+        const indexLibre = this.ladrillos.indexOf(null);
+        
+        if (indexLibre !== -1) {
+            this.ladrillos[indexLibre] = { id: usuarioId, t: Date.now() };
+            // El 50% (2.5 Pi) va al Ápice de ESTA cara
+            if (this.apice.usuarioId) this.apice.recaudado += 2.5;
+            return `Ladrillo ${indexLibre + 1} de la cara ${this.nombre} asignado.`;
+        } else {
+            return this.gestionarTrono(usuarioId);
+        }
+    }
+
+    gestionarTrono(nuevoCandidato) {
+        const ahora = Date.now();
+        const limite = 72 * 60 * 60 * 1000;
+
+        if (!this.apice.usuarioId || ahora >= this.apice.finTurno) {
+            console.log(`LIQUIDANDO CARA ${this.nombre}: ${this.apice.recaudado} Pi a ${this.apice.usuarioId}`);
+            this.apice = {
+                usuarioId: nuevoCandidato,
+                finTurno: ahora + limite,
+                recaudado: 0
+            };
+            this.ladrillos.fill(null); // Reinicio de cara tras ciclo
+            return `¡NUEVO REY EN CARA ${this.nombre}! 72h de gloria activadas.`;
+        }
+        return `Ápice de cara ${this.nombre} ocupado. Sigue serpenteando.`;
+    }
+}
+
+const PIXPAZ = {
+    NORTE: new CaraPixPaz('Norte'),
+    SUR:   new CaraPixPaz('Sur'),
+    ESTE:  new CaraPixPaz('Este'),
+    OESTE: new CaraPixPaz('Oeste')
+};
