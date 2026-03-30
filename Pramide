@@ -1,0 +1,70 @@
+/**
+ * SISTEMA CENTRAL PIXPAZ - 999 + 1 (ÁPICE)
+ * Red: Pi Network | Coste: 5 Pi | Premio Ápice: 50% recaudación 72h
+ * Estructura: Pirámide de Cristal Serpenteante
+ */
+
+class PIXPAZ {
+    constructor() {
+        this.ladrillos = new Array(1000).fill(null); // 999 ladrillos + 1 ápice
+        this.datosApice = {
+            usuarioId: null,
+            inicioTime: null,
+            recaudado: 0
+        };
+    }
+
+    // Algoritmo de ascenso serpenteante PIXPAZ
+    obtenerPosicionSerpiente(indice) {
+        let nivel = Math.floor(Math.sqrt(indice));
+        let esPar = nivel % 2 === 0;
+        let posicionEnNivel = indice - (nivel * nivel);
+        return esPar ? posicionEnNivel : (nivel * 2) - posicionEnNivel;
+    }
+
+    // Registro en PIXPAZ (Entrada con 5 Pi)
+    comprarLadrillo(usuarioId) {
+        const indexLibre = this.ladrillos.indexOf(null);
+        
+        if (indexLibre !== -1 && indexLibre < 999) {
+            this.ladrillos[indexLibre] = {
+                id: usuarioId,
+                pos: this.obtenerPosicionSerpiente(indexLibre),
+                timestamp: Date.now()
+            };
+            
+            // Reparto automático: 2.5 Pi van al fondo del Ápice PIXPAZ
+            if (this.datosApice.usuarioId) {
+                this.datosApice.recaudado += 2.5; 
+            }
+            return `PIXPAZ: Ladrillo ${indexLibre} asignado a ${usuarioId}`;
+        } else {
+            return this.gestionarAscensoApice(usuarioId);
+        }
+    }
+
+    // El Trono de 72 horas en PIXPAZ
+    gestionarAscensoApice(nuevoCandidato) {
+        const ahora = Date.now();
+        const limite72Horas = 72 * 60 * 60 * 1000;
+
+        if (!this.datosApice.usuarioId || (ahora - this.datosApice.inicioTime) >= limite72Horas) {
+            // Liquidación del anterior monarca de PIXPAZ
+            const balanceFinal = this.datosApice.recaudado;
+            console.log(`PIXPAZ: Pagando ${balanceFinal} Pi al usuario ${this.datosApice.usuarioId}`);
+            
+            this.datosApice = {
+                usuarioId: nuevoCandidato,
+                inicioTime: ahora,
+                recaudado: 0
+            };
+            
+            // Limpieza de base para el siguiente ciclo de 1000
+            this.ladrillos.fill(null); 
+            return `¡PIXPAZ NOTICIA! ${nuevoCandidato} toma el ÁPICE por 72h.`;
+        }
+        return "Ápice ocupado. Sigue el flujo serpenteante de PIXPAZ.";
+    }
+}
+
+const miPixpaz = new PIXPAZ();
