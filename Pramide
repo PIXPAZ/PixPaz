@@ -1,70 +1,55 @@
 /**
- * SISTEMA CENTRAL PIXPAZ - 999 + 1 (ÁPICE)
- * Red: Pi Network | Coste: 5 Pi | Premio Ápice: 50% recaudación 72h
- * Estructura: Pirámide de Cristal Serpenteante
+ * ARQUITECTURA PIXPAZ ELITE - 4 CARAS TOTALMENTE INDEPENDIENTES
+ * Cada cara: 999 Ladrillos + 1 Ápice Equilátero Propio
+ * Total Proyecto: 4.000 Posiciones
  */
 
-class PIXPAZ {
-    constructor() {
-        this.ladrillos = new Array(1000).fill(null); // 999 ladrillos + 1 ápice
-        this.datosApice = {
+class CaraPixPaz {
+    constructor(nombre) {
+        this.nombre = nombre;
+        this.ladrillos = new Array(999).fill(null);
+        this.apice = {
             usuarioId: null,
-            inicioTime: null,
+            finTurno: null,
             recaudado: 0
         };
     }
 
-    // Algoritmo de ascenso serpenteante PIXPAZ
-    obtenerPosicionSerpiente(indice) {
-        let nivel = Math.floor(Math.sqrt(indice));
-        let esPar = nivel % 2 === 0;
-        let posicionEnNivel = indice - (nivel * nivel);
-        return esPar ? posicionEnNivel : (nivel * 2) - posicionEnNivel;
-    }
-
-    // Registro en PIXPAZ (Entrada con 5 Pi)
-    comprarLadrillo(usuarioId) {
+    // Registro independiente por cara
+    entrarEnCara(usuarioId) {
         const indexLibre = this.ladrillos.indexOf(null);
         
-        if (indexLibre !== -1 && indexLibre < 999) {
-            this.ladrillos[indexLibre] = {
-                id: usuarioId,
-                pos: this.obtenerPosicionSerpiente(indexLibre),
-                timestamp: Date.now()
-            };
-            
-            // Reparto automático: 2.5 Pi van al fondo del Ápice PIXPAZ
-            if (this.datosApice.usuarioId) {
-                this.datosApice.recaudado += 2.5; 
-            }
-            return `PIXPAZ: Ladrillo ${indexLibre} asignado a ${usuarioId}`;
+        if (indexLibre !== -1) {
+            this.ladrillos[indexLibre] = { id: usuarioId, t: Date.now() };
+            // El 50% (2.5 Pi) va al Ápice de ESTA cara
+            if (this.apice.usuarioId) this.apice.recaudado += 2.5;
+            return `Ladrillo ${indexLibre + 1} de la cara ${this.nombre} asignado.`;
         } else {
-            return this.gestionarAscensoApice(usuarioId);
+            return this.gestionarTrono(usuarioId);
         }
     }
 
-    // El Trono de 72 horas en PIXPAZ
-    gestionarAscensoApice(nuevoCandidato) {
+    gestionarTrono(nuevoCandidato) {
         const ahora = Date.now();
-        const limite72Horas = 72 * 60 * 60 * 1000;
+        const limite = 72 * 60 * 60 * 1000;
 
-        if (!this.datosApice.usuarioId || (ahora - this.datosApice.inicioTime) >= limite72Horas) {
-            // Liquidación del anterior monarca de PIXPAZ
-            const balanceFinal = this.datosApice.recaudado;
-            console.log(`PIXPAZ: Pagando ${balanceFinal} Pi al usuario ${this.datosApice.usuarioId}`);
-            
-            this.datosApice = {
+        if (!this.apice.usuarioId || ahora >= this.apice.finTurno) {
+            console.log(`LIQUIDANDO CARA ${this.nombre}: ${this.apice.recaudado} Pi a ${this.apice.usuarioId}`);
+            this.apice = {
                 usuarioId: nuevoCandidato,
-                inicioTime: ahora,
+                finTurno: ahora + limite,
                 recaudado: 0
             };
-            
-            // Limpieza de base para el siguiente ciclo de 1000
-            this.ladrillos.fill(null); 
-            return `¡PIXPAZ NOTICIA! ${nuevoCandidato} toma el ÁPICE por 72h.`;
+            this.ladrillos.fill(null); // Reinicio de cara tras ciclo
+            return `¡NUEVO REY EN CARA ${this.nombre}! 72h de gloria activadas.`;
         }
-        return "Ápice ocupado. Sigue el flujo serpenteante de PIXPAZ.";
+        return `Ápice de cara ${this.nombre} ocupado. Sigue serpenteando.`;
     }
 }
 
-const miPixpaz = new PIXPAZ();
+const PIXPAZ = {
+    NORTE: new CaraPixPaz('Norte'),
+    SUR:   new CaraPixPaz('Sur'),
+    ESTE:  new CaraPixPaz('Este'),
+    OESTE: new CaraPixPaz('Oeste')
+};
